@@ -1,0 +1,37 @@
+export const foodTemplates = [
+  { id:'jollof-chicken', name:'Jollof Rice + Chicken', kcal:512, p:28, c:54, f:18, tag:'LUNCH', components:[
+    {name:'Jollof rice (1 cup)', kcal:280, p:6, c:42, f:9},
+    {name:'Grilled chicken (120g)', kcal:185, p:22, c:0, f:7},
+    {name:'Plantain (30g)', kcal:47, p:0, c:12, f:0.5},
+  ]},
+  { id:'egusi-yam', name:'Egusi + Pounded Yam', kcal:596, p:24, c:58, f:28, tag:'DINNER', components:[
+    {name:'Pounded yam (200g)', kcal:230, p:3, c:52, f:0.5},
+    {name:'Egusi soup (150ml)', kcal:310, p:18, c:6, f:26},
+    {name:'Assorted meat (40g)', kcal:56, p:5, c:0, f:3},
+  ]},
+  { id:'efo-riro-rice', name:'Efo riro + white rice', kcal:486, p:18, c:62, f:16, tag:'LUNCH', components:[
+    {name:'White rice (1 cup)', kcal:205, p:4, c:45, f:0.5},
+    {name:'Efo riro (150ml)', kcal:210, p:8, c:8, f:16},
+    {name:'Fish (60g)', kcal:71, p:12, c:0, f:2},
+  ]},
+  { id:'moimoi-pap', name:'Moimoi + pap', kcal:340, p:14, c:42, f:12, tag:'BREAKFAST', components:[
+    {name:'Moimoi (1 wrap)', kcal:180, p:10, c:14, f:9},
+    {name:'Pap (200ml)', kcal:160, p:4, c:28, f:3},
+  ]},
+  { id:'suya', name:'Suya (100g)', kcal:320, p:26, c:4, f:22, tag:'SNACK', components:[{name:'Beef suya', kcal:320, p:26, c:4, f:22}]},
+  { id:'akara', name:'Akara (3 balls)', kcal:280, p:10, c:18, f:18, tag:'BREAKFAST', components:[{name:'Bean cake', kcal:280, p:10, c:18, f:18}]},
+  { id:'pepper-soup', name:'Goat Pepper Soup', kcal:245, p:22, c:6, f:14, tag:'DINNER', components:[{name:'Goat meat + broth', kcal:245, p:22, c:6, f:14}]},
+  { id:'ofada', name:'Ofada Rice + Ayamase', kcal:520, p:18, c:48, f:28, tag:'LUNCH', components:[{name:'Ofada rice', kcal:240, p:5, c:44, f:4},{name:'Ayamase', kcal:280, p:13, c:4, f:24}]},
+  { id:'amala-ewedu', name:'Amala + Ewedu + Gbegiri', kcal:445, p:12, c:68, f:12, tag:'LUNCH', components:[{name:'Amala (150g)', kcal:180, p:2, c:42, f:1},{name:'Ewedu+Gbegiri', kcal:265, p:10, c:26, f:11}]},
+  { id:'eba-egusi', name:'Eba + Egusi', kcal:580, p:20, c:52, f:30, tag:'DINNER', components:[{name:'Eba (180g)', kcal:210, p:2, c:48, f:0.5},{name:'Egusi', kcal:370, p:18, c:4, f:29}]},
+  { id:'dodo', name:'Dodo (fried plantain)', kcal:310, p:3, c:32, f:18, tag:'SNACK', components:[{name:'Plantain fried', kcal:310, p:3, c:32, f:18}]},
+  { id:'chin-chin', name:'Chin chin (50g)', kcal:240, p:4, c:26, f:13, tag:'SNACK', components:[{name:'Chin chin', kcal:240, p:4, c:26, f:13}]},
+  { id:'zobo', name:'Zobo (250ml)', kcal:65, p:0, c:16, f:0, tag:'DRINK', components:[{name:'Zobo drink', kcal:65, p:0, c:16, f:0}]},
+  { id:'indomie', name:'Indomie + Egg', kcal:420, p:14, c:52, f:16, tag:'BREAKFAST', components:[{name:'Indomie', kcal:320, p:8, c:42, f:12},{name:'Egg (1)', kcal:100, p:6, c:1, f:7}]},
+  { id:'fried-rice', name:'Fried Rice + Chicken', kcal:540, p:26, c:56, f:20, tag:'LUNCH', components:[{name:'Fried rice', kcal:355, p:8, c:48, f:14},{name:'Chicken', kcal:185, p:18, c:0, f:6}]},
+  { id:'nkwobi', name:'Nkwobi (150g)', kcal:380, p:16, c:8, f:32, tag:'SNACK', components:[{name:'Cow foot', kcal:380, p:16, c:8, f:32}]},
+  { id:'abacha', name:'Abacha', kcal:360, p:6, c:38, f:20, tag:'LUNCH', components:[{name:'Dried shredded cassava', kcal:360, p:6, c:38, f:20}]},
+  { id:'okro-soup', name:'Okro Soup + Semo', kcal:410, p:12, c:48, f:18, tag:'DINNER', components:[{name:'Semo (120g)', kcal:170, p:3, c:36, f:1},{name:'Okro soup', kcal:240, p:9, c:12, f:17}]},
+  { id:'banga-soup', name:'Banga Soup + Starch', kcal:495, p:10, c:52, f:26, tag:'DINNER', components:[{name:'Starch (120g)', kcal:180, p:2, c:42, f:1},{name:'Banga', kcal:315, p:8, c:10, f:25}]},
+  { id:'beans-plantain', name:'Beans + Plantain', kcal:460, p:18, c:58, f:16, tag:'LUNCH', components:[{name:'Beans', kcal:260, p:14, c:32, f:6},{name:'Plantain', kcal:200, p:4, c:26, f:10}]},
+];
