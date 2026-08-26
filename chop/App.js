@@ -20,6 +20,8 @@ export default function App(){
   const [password,setPassword]=useState('');
   const [authMode,setAuthMode]=useState('signin');
   const [authBusy,setAuthBusy]=useState(false);
+  const [hasSeenOnboarding,setHasSeenOnboarding]=useState(false);
+  const [slide,setSlide]=useState(0);
   const [tab,setTab]=useState('onboard');
   const [day,setDay]=useState(3);
   const [chip,setChip]=useState(1);
@@ -75,6 +77,36 @@ export default function App(){
   async function handleSignOut(){ if(supabase) await supabase.auth.signOut(); setTab('onboard'); }
 
   if(!fontsLoaded || authLoading) return <View style={{flex:1,backgroundColor:colors.bg}} />;
+  const slides = [
+    {emoji:'🍲', title:'Log the food\nyou actually eat', body:'Real portions for jollof, egusi, swallow and suya — not generic “healthy bowl” guesses.', cta:'Next'},
+    {emoji:'🗓', title:'Plan the week,\nshop once', body:'Pick your chop for the week. We aggregate ingredients into one Sunday shopping list.', cta:'Next'},
+    {emoji:'🎯', title:'Hit your targets\nwithout the maths', body:'We compute your kcal & macros (Mifflin-St Jeor) and keep you on track daily.', cta:'Get Started'},
+  ];
+  if(supabase && !session && !hasSeenOnboarding){
+    const cur = slides[slide];
+    return (
+      <View style={s.root}>
+        <StatusBar style="dark" />
+        <View style={s.blob1} /><View style={s.blob2} /><View style={s.blob3} /><View style={s.blob4} />
+        <View style={s.grain} />
+        <View style={{flex:1,paddingTop: Platform.OS==='web'?40:60, paddingHorizontal:20}}>
+          <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+            <View style={[s.cardGlass,{width:'100%',alignItems:'center',paddingVertical:32}]}>
+              <View style={{width:96,height:96,borderRadius:28,backgroundColor:colors.accentTint,borderWidth:1,borderColor:'rgba(255,255,255,0.6)',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:44}}>{cur.emoji}</Text></View>
+              <Text style={{fontFamily:'PlusJakartaSans_800ExtraBold',fontSize:26,lineHeight:30,color:colors.ink,textAlign:'center',marginTop:18}}>{cur.title}</Text>
+              <Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:13,lineHeight:19,color:colors.inkSoft,textAlign:'center',marginTop:10,paddingHorizontal:12}}>{cur.body}</Text>
+            </View>
+            <View style={{flexDirection:'row',gap:6,marginTop:18}}>
+              {slides.map((_,i)=><View key={i} style={{width: slide===i? 22: 6, height:6, borderRadius:3, backgroundColor: slide===i? colors.accent: colors.trackSolid}} />)}
+            </View>
+          </View>
+          <Pressable onPress={()=>{ if(slide<2) setSlide(s=>s+1); else setHasSeenOnboarding(true); }} style={s.cta}><Text style={s.ctaT}>{cur.cta}</Text><View style={s.ctaGo}><Text style={{color:'#fff',fontWeight:'900'}}>→</Text></View></Pressable>
+          <Pressable onPress={()=>setHasSeenOnboarding(true)} style={{alignItems:'center',paddingVertical:12}}><Text style={{fontFamily:'PlusJakartaSans_600SemiBold',fontSize:12,color:colors.inkFaint}}>Skip</Text></Pressable>
+          <View style={s.homeInd} />
+        </View>
+      </View>
+    );
+  }
   if(supabase && !session){
     return (
       <View style={s.root}>
