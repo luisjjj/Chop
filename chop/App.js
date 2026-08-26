@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Alert, Platform, Modal } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { House, CalendarBlank, MagnifyingGlass, ChartBar, User, Sparkle, ShoppingBag, SignOut, PencilSimple, Crown, Barcode, Plus, Minus, X, Check } from 'phosphor-react-native';
+import { House, CalendarBlank, Calendar, MagnifyingGlass, ChartBar, User, Sparkle, ShoppingBag, SignOut, PencilSimple, Crown, Barcode, Plus, Minus, X, Check, BowlFood, CookingPot, ForkKnife, Gear, Question, Image as ImageIcon, Sun, List, Target, ClipboardText } from 'phosphor-react-native';
 import { useFonts, PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans';
 import { colors } from './src/theme/tokens';
 import { foodTemplates } from './src/data/foods';
@@ -103,9 +103,9 @@ export default function App(){
 
   if(!fontsLoaded || authLoading) return <View style={{flex:1,backgroundColor:colors.bg}} />;
   const slides = [
-    {emoji:'🍲', title:'Log the food\nyou actually eat', body:'Real portions for jollof, egusi, swallow and suya — not generic “healthy bowl” guesses.', cta:'Next'},
-    {emoji:'🗓', title:'Plan the week,\nshop once', body:'Pick your chop for the week. We aggregate ingredients into one Sunday shopping list.', cta:'Next'},
-    {emoji:'🎯', title:'Hit your targets\nwithout the maths', body:'We compute your kcal & macros (Mifflin-St Jeor) and keep you on track daily.', cta:'Get Started'},
+    {Icon: BowlFood, title:'Log the food\nyou actually eat', body:'Real portions for jollof, egusi, swallow and suya — not generic “healthy bowl” guesses.', cta:'Next'},
+    {Icon: CalendarBlank, title:'Plan the week,\nshop once', body:'Pick your chop for the week. We aggregate ingredients into one Sunday shopping list.', cta:'Next'},
+    {Icon: Target, title:'Hit your targets\nwithout the maths', body:'We compute your kcal & macros (Mifflin-St Jeor) and keep you on track daily.', cta:'Get Started'},
   ];
   if(supabase && !session && !hasSeenOnboarding){
     const cur = slides[slide];
@@ -117,7 +117,7 @@ export default function App(){
         <View style={{flex:1,paddingTop: Platform.OS==='web'?40:60, paddingHorizontal:20}}>
           <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
             <View style={[s.cardGlass,{width:'100%',alignItems:'center',paddingVertical:32}]}>
-              <View style={{width:96,height:96,borderRadius:28,backgroundColor:colors.accentTint,borderWidth:1,borderColor:'rgba(255,255,255,0.6)',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:44}}>{cur.emoji}</Text></View>
+              <View style={{width:96,height:96,borderRadius:28,backgroundColor:colors.accentTint,borderWidth:1,borderColor:'rgba(255,255,255,0.6)',alignItems:'center',justifyContent:'center'}}><cur.Icon size={44} color={colors.accent} weight="duotone" /></View>
               <Text style={{fontFamily:'PlusJakartaSans_800ExtraBold',fontSize:26,lineHeight:30,color:colors.ink,textAlign:'center',marginTop:18}}>{cur.title}</Text>
               <Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:13,lineHeight:19,color:colors.inkSoft,textAlign:'center',marginTop:10,paddingHorizontal:12}}>{cur.body}</Text>
             </View>
@@ -250,7 +250,7 @@ export default function App(){
               </View>
 
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8, paddingHorizontal:20, paddingBottom:14}}>
-                {mealChips.map((c,i)=><Pressable key={c.label} onPress={()=>setChip(i)} style={[s.chip, chip===i&&{borderColor:colors.accent, backgroundColor: chip===i? colors.card: colors.card}]}><View style={[s.dot, c.done? s.dotOk: s.dotNo]}><Text style={{fontSize:8, color:c.done?colors.accent:colors.inkFaint}}>{c.done?'✓':'×'}</Text></View><Text style={[s.chipT, chip===i&&{color:colors.accent}]}>{c.label}</Text></Pressable>)}
+                {mealChips.map((c,i)=><Pressable key={c.label} onPress={()=>setChip(i)} style={[s.chip, chip===i&&{borderColor:colors.accent, backgroundColor: chip===i? colors.card: colors.card}]}><View style={[s.dot, c.done? s.dotOk: s.dotNo]}>{c.done? <Check size={8} color={colors.accent} weight="bold" /> : <X size={8} color={colors.inkFaint} weight="bold" />}</View><Text style={[s.chipT, chip===i&&{color:colors.accent}]}>{c.label}</Text></Pressable>)}
               </ScrollView>
 
               <View style={s.nutCard}>
@@ -278,14 +278,14 @@ export default function App(){
                   </View>
                 </View>
                 <Pressable onPress={()=>setTab('plan')} style={s.nextCard}>
-                  <View style={s.nextThumb}><Text style={{textAlign:'center',marginTop:22}}>🍢</Text></View>
+                  <View style={[s.nextThumb,{alignItems:'center',justifyContent:'center'}]}><ForkKnife size={28} color={colors.ink} weight="duotone" /></View>
                   <Text style={s.nextNm}>Suya Skewers</Text>
                   <Text style={s.nextMeta}>6 items · 450 kcal</Text>
                   <Text style={{fontFamily:'PlusJakartaSans_600SemiBold',fontSize:10,color:colors.accent,marginTop:4}}>Go to Prep →</Text>
                 </Pressable>
               </View>
 
-              <View style={s.searchWrap}><TextInput value={q} onChangeText={setQ} placeholder="Search jollof, egusi, suya…" placeholderTextColor={colors.inkFaint} style={s.searchInput} /><Text style={{color:colors.inkFaint}}>⌕</Text></View>
+              <View style={s.searchWrap}><TextInput value={q} onChangeText={setQ} placeholder="Search jollof, egusi, suya…" placeholderTextColor={colors.inkFaint} style={s.searchInput} /><MagnifyingGlass size={16} color={colors.inkFaint} /></View>
 
               <View style={{paddingHorizontal:20, gap:8, marginTop:10}}>
                 <View style={{flexDirection:'row',gap:8}}>
@@ -304,14 +304,14 @@ export default function App(){
               {q.length>0 && (
                 <View style={s.results}>
                   {apiLoading && <View style={{padding:10,alignItems:'center'}}><Text style={{fontFamily:'PlusJakartaSans_600SemiBold',fontSize:11,color:colors.inkFaint}}>Searching Calorie API…</Text></View>}
-                  {filtered.map(f=><Pressable key={f.id+f.source} onPress={()=>setSheet(f)} style={s.resultRow}><View style={[s.thumb,{backgroundColor: f.source==='calorieApi'? colors.accentTint: colors.card}]}><Text>{f.source==='calorieApi'?'✓':'🍲'}</Text></View><View style={{flex:1}}><Text style={s.rName} numberOfLines={1}>{f.name} {f.brand? `· ${f.brand}`:''}</Text><Text style={s.rMeta}>{f.kcal} kcal · {f.p}P {f.c}C {f.f}F {f.is_verified? '· verified':''} {f.source==='calorieApi'? '· Calorie API':''}</Text></View><Text style={s.addTxt}>View →</Text></Pressable>)}
+                  {filtered.map(f=><Pressable key={f.id+f.source} onPress={()=>setSheet(f)} style={s.resultRow}><View style={[s.thumb,{backgroundColor: f.source==='calorieApi'? colors.accentTint: colors.card}]}>{f.source==='calorieApi'? <Check size={16} color={colors.accent} weight="bold" /> : <BowlFood size={16} color={colors.ink} weight="duotone" />}</View><View style={{flex:1}}><Text style={s.rName} numberOfLines={1}>{f.name} {f.brand? `· ${f.brand}`:''}</Text><Text style={s.rMeta}>{f.kcal} kcal · {f.p}P {f.c}C {f.f}F {f.is_verified? '· verified':''} {f.source==='calorieApi'? '· Calorie API':''}</Text></View><Text style={s.addTxt}>View →</Text></Pressable>)}
                   {filtered.length===0 && !apiLoading && <View style={{padding:12,alignItems:'center'}}><Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:11,color:colors.inkFaint}}>No results — try manual entry below</Text></View>}
                 </View>
               )}
 
               <View style={s.logList}>
                 <Text style={{fontFamily:'PlusJakartaSans_700Bold',fontSize:12,color:colors.ink,marginBottom:2}}>Today's chop · {meals.filter(m=>m.eatenDay===day).length}</Text>
-                {meals.filter(m=>m.eatenDay===day).slice(0,6).map(m=><View key={m.id} style={s.logRow}><View style={s.thumb}><Text>🍛</Text></View><View style={{flex:1}}><Text style={s.logName}>{m.name}</Text><Text style={s.logSub}>{m.kcal} kcal · {m.time} · {m.tag}</Text></View><Pressable onPress={()=>setMeals(mm=>mm.filter(x=>x.id!==m.id))}><Text style={{color:colors.inkFaint,padding:6}}>✕</Text></Pressable></View>)}
+                {meals.filter(m=>m.eatenDay===day).slice(0,6).map(m=><View key={m.id} style={s.logRow}><View style={s.thumb}><BowlFood size={16} color={colors.accent} weight="duotone" /></View><View style={{flex:1}}><Text style={s.logName}>{m.name}</Text><Text style={s.logSub}>{m.kcal} kcal · {m.time} · {m.tag}</Text></View><Pressable onPress={()=>setMeals(mm=>mm.filter(x=>x.id!==m.id))} style={{padding:6}}><X size={14} color={colors.inkFaint} /></Pressable></View>)}
                 {meals.filter(m=>m.eatenDay===day).length===0 && <Text style={{fontFamily:'PlusJakartaSans_500Medium',color:colors.inkFaint,textAlign:'center',padding:16}}>No chop yet — search above</Text>}
               </View>
 
@@ -349,8 +349,8 @@ export default function App(){
                   const items = prep[i]||[];
                   return <Pressable key={w+i} onPress={()=>setDay(i)} style={[s.wcol, day===i&&s.wcolOn]}>
                     <Text style={s.wdl}>{w}</Text><Text style={s.wdd}>{DATES[i]}</Text>
-                    <View style={[s.mini, items.length>0? null: s.miniNo]}><Text style={{fontSize:7,color:items.length>0?colors.accent:colors.inkFaint}}>{items.length>0?'✓':'·'}</Text></View>
-                    <View style={[s.mini, items.length>1? null: s.miniNo]}><Text style={{fontSize:7,color:items.length>1?colors.accent:colors.inkFaint}}>{items.length>1?'✓':'·'}</Text></View>
+                    <View style={[s.mini, items.length>0? null: s.miniNo]}>{items.length>0? <Check size={8} color={colors.accent} weight="bold" /> : <View style={{width:4,height:4,borderRadius:2,backgroundColor:colors.inkFaint,opacity:0.5}} />}</View>
+                    <View style={[s.mini, items.length>1? null: s.miniNo]}>{items.length>1? <Check size={8} color={colors.accent} weight="bold" /> : <View style={{width:4,height:4,borderRadius:2,backgroundColor:colors.inkFaint,opacity:0.5}} />}</View>
                   </Pressable>
                 })}
               </View>
@@ -362,16 +362,16 @@ export default function App(){
               </View>
               {qPlan.length>0 && (
                 <View style={[s.results,{marginTop:0}]}>
-                  {filteredPlan.map(f=><Pressable key={f.id+f.source} onPress={()=>{ setPrep(p=>({...p,[day]:[...(p[day]||[]),f]})); setQPlan(''); }} style={s.resultRow}><View style={[s.thumb,{backgroundColor: f.source==='calorieApi'? colors.accentTint: colors.card}]}><Text>{f.source==='calorieApi'?'✓':'🍲'}</Text></View><View style={{flex:1}}><Text style={s.rName} numberOfLines={1}>{f.name} {f.brand? `· ${f.brand}`:''}</Text><Text style={s.rMeta}>{f.kcal} kcal {f.source==='calorieApi'?'· Calorie API':''}</Text></View><Text style={s.addTxt}>+ Add</Text></Pressable>)}
+                  {filteredPlan.map(f=><Pressable key={f.id+f.source} onPress={()=>{ setPrep(p=>({...p,[day]:[...(p[day]||[]),f]})); setQPlan(''); }} style={s.resultRow}><View style={[s.thumb,{backgroundColor: f.source==='calorieApi'? colors.accentTint: colors.card}]}>{f.source==='calorieApi'? <Check size={16} color={colors.accent} weight="bold" /> : <BowlFood size={16} color={colors.ink} weight="duotone" />}</View><View style={{flex:1}}><Text style={s.rName} numberOfLines={1}>{f.name} {f.brand? `· ${f.brand}`:''}</Text><Text style={s.rMeta}>{f.kcal} kcal {f.source==='calorieApi'?'· Calorie API':''}</Text></View><Text style={s.addTxt}>+ Add</Text></Pressable>)}
                   {filteredPlan.length===0 && <View style={{padding:10,alignItems:'center'}}><Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:11,color:colors.inkFaint}}>No results — try different term</Text></View>}
                 </View>
               )}
 
               <View style={s.agenda}>
-                <Pressable onPress={()=>Alert.alert('Prep Day','Sunday is batch cook — aggregates ingredients')} style={s.agRow}><View style={s.agIcon}><Text>🗓</Text></View><View style={{flex:1}}><Text style={s.agT}>Prep Day</Text><Text style={s.agS}>Sunday batch cook · {shopCount} items</Text></View><Text style={{color:colors.inkFaint}}>›</Text></Pressable>
+                <Pressable onPress={()=>Alert.alert('Prep Day','Sunday is batch cook — aggregates ingredients')} style={s.agRow}><View style={s.agIcon}><CalendarBlank size={16} color={colors.accent} weight="duotone" /></View><View style={{flex:1}}><Text style={s.agT}>Prep Day</Text><Text style={s.agS}>Sunday batch cook · {shopCount} items</Text></View><Text style={{color:colors.inkFaint}}>›</Text></Pressable>
                 {(prep[day]||[]).length===0 ? (
-                  <View style={s.agRow}><View style={s.agIcon}><Text>🍳</Text></View><View style={{flex:1}}><Text style={s.agT}>No chop yet</Text><Text style={s.agS}>Search above to add</Text></View></View>
-                ) : (prep[day]||[]).map((m,idx)=><View key={idx} style={s.agRow}><View style={s.agIcon}><Text>🍲</Text></View><View style={{flex:1}}><Text style={s.agT}>{m.name}</Text><Text style={s.agS}>{m.kcal} kcal · {m.tag}</Text></View><Pressable onPress={()=>setPrep(p=>{const c={...p}; c[day]=c[day].filter((_,i)=>i!==idx); if(c[day].length===0) delete c[day]; return c;})}><Text style={{color:colors.inkFaint,padding:8}}>✕</Text></Pressable></View>)}
+                  <View style={s.agRow}><View style={s.agIcon}><CookingPot size={16} color={colors.accent} weight="duotone" /></View><View style={{flex:1}}><Text style={s.agT}>No chop yet</Text><Text style={s.agS}>Search above to add</Text></View></View>
+                ) : (prep[day]||[]).map((m,idx)=><View key={idx} style={s.agRow}><View style={s.agIcon}><BowlFood size={16} color={colors.accent} weight="duotone" /></View><View style={{flex:1}}><Text style={s.agT}>{m.name}</Text><Text style={s.agS}>{m.kcal} kcal · {m.tag}</Text></View><Pressable onPress={()=>setPrep(p=>{const c={...p}; c[day]=c[day].filter((_,i)=>i!==idx); if(c[day].length===0) delete c[day]; return c;})} style={{padding:8}}><X size={14} color={colors.inkFaint} /></Pressable></View>)}
                 <View style={s.shopCard}><View style={{flex:1}}><Text style={s.shopK}>Shopping list</Text><Text style={s.shopV} numberOfLines={1}>{shopItems.slice(0,3).join(' · ')}{shopItems.length>3?' …':''} · {shopItems.length} items</Text></View><Pressable onPress={()=>setShowShopping(true)} style={s.shopBtn}><Text style={s.shopBtnT}>View</Text></Pressable></View>
                 <View style={{flexDirection:'row',gap:8}}>
                   <Pressable onPress={()=>{ if(Object.keys(prep).length===0) return Alert.alert('Kits','Plan something first'); const id=Date.now().toString(); setKits(k=>[...k,{id,name:`Kit ${k.length+1}`, prep}]); Alert.alert('Saved', 'Chop Kit saved'); }} style={[s.pfBtn,{flex:1}]}><Text style={s.pfBtnT}>Save as Kit</Text></Pressable>
@@ -436,7 +436,7 @@ export default function App(){
                   <Pressable onPress={()=>{ const k=parseInt(manual.kcal); if(!manual.name||!k) return Alert.alert('Manual','Name + kcal required'); addMeal({name:manual.name,kcal:k,p:parseInt(manual.p)||0,c:parseInt(manual.c)||0,f:parseInt(manual.f)||0, tag:'MANUAL', components:[{name:manual.name,kcal:k,p:0,c:0,f:0}]},null); setManual({name:'',kcal:'',p:'',c:'',f:''}); }} style={[s.shopBtn,{marginTop:10}]}><Text style={s.shopBtnT}>Add to today</Text></Pressable>
                 </View>
               )}
-              <View style={s.shutterRow}><View style={s.sideBtn}><Text>🖼</Text></View><Pressable onPress={()=>Alert.alert('Shutter','Use modes above — camera is v2')} style={s.shutter}><View style={s.shutterInner} /></Pressable><View style={s.sideBtn}><Text>☀</Text></View></View>
+              <View style={s.shutterRow}><View style={s.sideBtn}><ImageIcon size={18} color={colors.ink} weight="regular" /></View><Pressable onPress={()=>Alert.alert('Shutter','Use modes above — camera is v2')} style={s.shutter}><View style={s.shutterInner} /></Pressable><View style={s.sideBtn}><Sun size={18} color={colors.ink} weight="regular" /></View></View>
             </>
           )}
 
@@ -492,17 +492,17 @@ export default function App(){
                 </View>
               </View>
               <LinearGradient colors={[colors.premium1, colors.premium2, colors.premium3]} start={{x:0,y:0}} end={{x:1,y:1}} style={s.premiumCard}>
-                <View style={s.premiumIc}><Text style={{color:'#fff',fontWeight:'800'}}>♔</Text></View>
+                <View style={s.premiumIc}><Crown size={20} color="#fff" weight="fill" /></View>
                 <View style={{flex:1}}><Text style={s.premH}>Upgrade to Chop Premium</Text><Text style={s.premP}>Auto-plan your week and unlock AI meal suggestions.</Text></View>
                 <Text style={{color:'#fff',fontWeight:'700'}}>›</Text>
               </LinearGradient>
               <View style={s.menu}>
                 {[
-                  {icon:'⚙', label:'Preference', sub:'Units, notifications'},
-                  {icon:'◯', label:'Account', sub:'Email, password'},
-                  {icon:'?', label:'Help & Feedback', sub:'Suggest an edit'},
-                  {icon:'✦', label:'AI Companion', sub:'Meal suggestions'},
-                ].map(r=><Pressable key={r.label} onPress={()=>Alert.alert(r.label, r.sub)} style={s.menuRow}><View style={s.menuIc}><Text>{r.icon}</Text></View><View style={{flex:1}}><Text style={s.menuLbl}>{r.label}</Text><Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:11,color:colors.inkFaint}}>{r.sub}</Text></View><Text style={s.menuChev}>›</Text></Pressable>)}
+                  {Icon: Gear, label:'Preference', sub:'Units, notifications'},
+                  {Icon: User, label:'Account', sub:'Email, password'},
+                  {Icon: Question, label:'Help & Feedback', sub:'Suggest an edit'},
+                  {Icon: Sparkle, label:'AI Companion', sub:'Meal suggestions'},
+                ].map(r=><Pressable key={r.label} onPress={()=>Alert.alert(r.label, r.sub)} style={s.menuRow}><View style={s.menuIc}><r.Icon size={16} color={colors.ink} weight="duotone" /></View><View style={{flex:1}}><Text style={s.menuLbl}>{r.label}</Text><Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:11,color:colors.inkFaint}}>{r.sub}</Text></View><Text style={s.menuChev}>›</Text></Pressable>)}
               </View>
               <View style={[s.cardGlass,{marginTop:12}]}>
                 <Text style={s.secTitle}>Paystack subscription</Text>
@@ -540,9 +540,9 @@ export default function App(){
                   const v = qty[c.name] !== undefined ? qty[c.name] : 1;
                   return <View key={c.name} style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:8,backgroundColor:colors.card,borderRadius:12,padding:8,borderWidth:1,borderColor:'rgba(255,255,255,0.55)'}}>
                     <Text style={{flex:1,fontFamily:'PlusJakartaSans_600SemiBold',fontSize:11,color:colors.ink}}>{c.name}</Text>
-                    <Pressable onPress={()=>bump(c.name,-0.25)} style={s.qtyBtn}><Text>−</Text></Pressable>
+                    <Pressable onPress={()=>bump(c.name,-0.25)} style={s.qtyBtn}><Minus size={12} color={colors.ink} weight="bold" /></Pressable>
                     <Text style={{fontFamily:'PlusJakartaSans_700Bold',fontSize:11,minWidth:32,textAlign:'center'}}>{v.toFixed(2)}×</Text>
-                    <Pressable onPress={()=>bump(c.name,0.25)} style={s.qtyBtn}><Text>+</Text></Pressable>
+                    <Pressable onPress={()=>bump(c.name,0.25)} style={s.qtyBtn}><Plus size={12} color={colors.ink} weight="bold" /></Pressable>
                   </View>
                 })}
                 {sheet.components && <Text style={{fontFamily:'PlusJakartaSans_700Bold',fontSize:12,color:colors.ink,marginTop:10}}>Total: {computeTemplate(sheet, qty).kcal} kcal</Text>}
