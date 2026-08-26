@@ -8,6 +8,7 @@ import { colors } from './src/theme/tokens';
 import { foodTemplates } from './src/data/foods';
 import { mifflin, sumMeals, computeTemplate } from './src/utils/calc';
 import { supabase } from './src/utils/supabase';
+import { searchCalorieApi, barcodeCalorieApi, suggestCalorieApi } from './src/utils/calorieApi';
 
 const WEEK = ['Su','Mo','Tu','We','Th','Fr','Sa'];
 const DATES = [24,25,26,27,28,29,30];
@@ -44,6 +45,10 @@ export default function App(){
   const [qty,setQty]=useState({});
   const [showShopping,setShowShopping]=useState(false);
   const [kits,setKits]=useState([]);
+  const [apiResults,setApiResults]=useState([]);
+  const [apiPlanResults,setApiPlanResults]=useState([]);
+  const [apiLoading,setApiLoading]=useState(false);
+  const [apiSuggest,setApiSuggest]=useState([]);
   const targets = useMemo(()=>mifflin({sex:goal.sex, weightKg:goal.weight, heightCm:goal.height, age:goal.age, activity:goal.activity, goal:goal.goal}),[goal]);
   const eatenToday = useMemo(()=>sumMeals(meals.filter(m=>m.eatenDay===day)),[meals,day]);
   const pct = Math.min(1, eatenToday.kcal/targets.kcal);
@@ -59,6 +64,26 @@ export default function App(){
     supabase.from('food_templates').select('id').limit(1).then(()=>{}).catch(()=>{});
     return ()=>listener.subscription.unsubscribe();
   },[]);
+  useEffect(()=>{
+    if(q.trim().length<2){ setApiResults([]); setApiSuggest([]); return; }
+    let dead=false;
+    const t=setTimeout(async()=>{
+      setApiLoading(true);
+      try{
+        const [r,s]=await Promise.all([searchCalorieApi(q,6).catch(()=>[]), suggestCalorieApi(q,4).catch(()=>[])]);
+        if(!dead){ setApiResults(r); setApiSuggest(s); }
+      } finally{ if(!dead) setApiLoading(false); }
+    },400);
+    return ()=>{ dead=true; clearTimeout(t); };
+  },[q]);
+  useEffect(()=>{
+    if(qPlan.trim().length<2){ setApiPlanResults([]); return; }
+    let dead=false;
+    const t=setTimeout(async()=>{
+      try{ const r=await searchCalorieApi(qPlan,5); if(!dead) setApiPlanResults(r); }catch{ if(!dead) setApiPlanResults([]); }
+    },400);
+    return ()=>{ dead=true; clearTimeout(t); };
+  },[qPlan]);
   async function handleAuth(){
     if(!supabase) return Alert.alert('Auth','Supabase not configured');
     if(!email || !password) return Alert.alert('Auth','Email + password required');
@@ -136,8 +161,10 @@ export default function App(){
     {label:'Dinner', done: meals.some(m=>m.tag==='DINNER'&&m.eatenDay===day)},
     {label:'Snacks', done: meals.some(m=>m.tag==='SNACK'&&m.eatenDay===day)},
   ];
-  const filtered = foodTemplates.filter(f=>f.name.toLowerCase().includes(q.toLowerCase())).slice(0,5);
-  const filteredPlan = foodTemplates.filter(f=>f.name.toLowerCase().includes(qPlan.toLowerCase())).slice(0,5);
+  const localFiltered = foodTemplates.filter(f=>f.name.toLowerCase().includes(q.toLowerCase())).slice(0,4);
+  const filtered = q.trim().length<2 ? [] : (apiResults.length ? [...apiResults, ...localFiltered.filter(l=>!apiResults.some(a=>a.name.toLowerCase()===l.name.toLowerCase())).slice(0,2)] : localFiltered);
+  const localPlan = foodTemplates.filter(f=>f.name.toLowerCase().includes(qPlan.toLowerCase())).slice(0,4);
+  const filteredPlan = qPlan.trim().length<2 ? [] : (apiPlanResults.length ? [...apiPlanResults, ...localPlan.filter(l=>!apiPlanResults.some(a=>a.name.toLowerCase()===l.name.toLowerCase())).slice(0,2)] : localPlan);
   function bump(name, d){ setQty(prev=>{ const cur = prev[name]!==undefined?prev[name]:1; const nxt=Math.max(0.25, Math.round((cur+d)*4)/4); return {...prev,[name]:nxt}; }); }
   function addMeal(t, adj){
     const comp = adj ? computeTemplate(t, adj) : t;
@@ -147,14 +174,19 @@ export default function App(){
     if(supabase) supabase.from('meal_logs').insert({name:item.name,kcal:item.kcal,protein:item.p,carbs:item.c,fat:item.f,source:'app'}).then(()=>{});
   }
   async function lookupBarcode(){
-    setLoadingBC(true);
+    setLoadingBC(true); setBarcodeRes(null);
     try{
+      try{
+        const b=await barcodeCalorieApi(barcode);
+        setBarcodeRes(b);
+        return;
+      }catch{}
       const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${barcode}.json`);
       const j=await r.json();
-      if(j.status!==1) throw new Error('Not found in Open Food Facts');
+      if(j.status!==1) throw new Error('Not found — try Chop DB');
       const n=j.product.nutriments||{};
       const kcal=Math.round(n['energy-kcal_100g']||n['energy-kcal']||0);
-      setBarcodeRes({name:j.product.product_name||'Packaged food', brand:j.product.brands||'', kcal, p:Math.round(n.proteins_100g||0), c:Math.round(n.carbohydrates_100g||0), f:Math.round(n.fat_100g||0)});
+      setBarcodeRes({name:j.product.product_name||'Packaged food', brand:j.product.brands||'', kcal, p:Math.round(n.proteins_100g||0), c:Math.round(n.carbohydrates_100g||0), f:Math.round(n.fat_100g||0), source:'off', tag:'BARCODE'});
     }catch(e){ Alert.alert('Barcode', e.message); setBarcodeRes(null); } finally{ setLoadingBC(false); }
   }
 
@@ -269,9 +301,12 @@ export default function App(){
                 </View>
               </View>
 
+              {apiSuggest.length>0 && q.length>1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:6,paddingHorizontal:20,paddingTop:8}}>{apiSuggest.slice(0,6).map(s=><Pressable key={s.id} onPress={()=>setQ(s.name)} style={[s.chip,{paddingVertical:6}]}><Text style={s.chipT}>{s.name}</Text></Pressable>)}</ScrollView>}
               {q.length>0 && (
                 <View style={s.results}>
-                  {filtered.map(f=><Pressable key={f.id} onPress={()=>setSheet(f)} style={s.resultRow}><View style={s.thumb}><Text>🍲</Text></View><View style={{flex:1}}><Text style={s.rName}>{f.name}</Text><Text style={s.rMeta}>{f.kcal} kcal · {f.p}P {f.c}C {f.f}F</Text></View><Text style={s.addTxt}>View →</Text></Pressable>)}
+                  {apiLoading && <View style={{padding:10,alignItems:'center'}}><Text style={{fontFamily:'PlusJakartaSans_600SemiBold',fontSize:11,color:colors.inkFaint}}>Searching Calorie API…</Text></View>}
+                  {filtered.map(f=><Pressable key={f.id+f.source} onPress={()=>setSheet(f)} style={s.resultRow}><View style={[s.thumb,{backgroundColor: f.source==='calorieApi'? colors.accentTint: colors.card}]}><Text>{f.source==='calorieApi'?'✓':'🍲'}</Text></View><View style={{flex:1}}><Text style={s.rName} numberOfLines={1}>{f.name} {f.brand? `· ${f.brand}`:''}</Text><Text style={s.rMeta}>{f.kcal} kcal · {f.p}P {f.c}C {f.f}F {f.is_verified? '· verified':''} {f.source==='calorieApi'? '· Calorie API':''}</Text></View><Text style={s.addTxt}>View →</Text></Pressable>)}
+                  {filtered.length===0 && !apiLoading && <View style={{padding:12,alignItems:'center'}}><Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:11,color:colors.inkFaint}}>No results — try manual entry below</Text></View>}
                 </View>
               )}
 
@@ -328,7 +363,8 @@ export default function App(){
               </View>
               {qPlan.length>0 && (
                 <View style={[s.results,{marginTop:0}]}>
-                  {filteredPlan.map(f=><Pressable key={f.id} onPress={()=>{ setPrep(p=>({...p,[day]:[...(p[day]||[]),f]})); setQPlan(''); }} style={s.resultRow}><View style={s.thumb}><Text>🍲</Text></View><View style={{flex:1}}><Text style={s.rName}>{f.name}</Text><Text style={s.rMeta}>{f.kcal} kcal</Text></View><Text style={s.addTxt}>+ Add</Text></Pressable>)}
+                  {filteredPlan.map(f=><Pressable key={f.id+f.source} onPress={()=>{ setPrep(p=>({...p,[day]:[...(p[day]||[]),f]})); setQPlan(''); }} style={s.resultRow}><View style={[s.thumb,{backgroundColor: f.source==='calorieApi'? colors.accentTint: colors.card}]}><Text>{f.source==='calorieApi'?'✓':'🍲'}</Text></View><View style={{flex:1}}><Text style={s.rName} numberOfLines={1}>{f.name} {f.brand? `· ${f.brand}`:''}</Text><Text style={s.rMeta}>{f.kcal} kcal {f.source==='calorieApi'?'· Calorie API':''}</Text></View><Text style={s.addTxt}>+ Add</Text></Pressable>)}
+                  {filteredPlan.length===0 && <View style={{padding:10,alignItems:'center'}}><Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:11,color:colors.inkFaint}}>No results — try different term</Text></View>}
                 </View>
               )}
 
