@@ -1,6 +1,0 @@
-{
-  "buildCommand": "cd chop && npm install && npx expo export --platform web",
-  "outputDirectory": "chop/dist",
-  "framework": null,
-  "installCommand": "cd chop && npm install"
-}
