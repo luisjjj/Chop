@@ -30,14 +30,14 @@ export default function App(){
   const [q,setQ]=useState('');
   const [qPlan,setQPlan]=useState('');
   const [goal,setGoal]=useState({sex:'female',age:26,height:165,weight:62,activity:1.375,goal:'maintain'});
-  const [meals,setMeals]=useState([{...foodTemplates[0], eatenDay:3, time:'12:32', id:'m1'},{...foodTemplates[1], eatenDay:3, time:'08:10', id:'m2'}]);
-  const [prep,setPrep]=useState({1:[foodTemplates[2]],3:[foodTemplates[0],foodTemplates[3]],5:[foodTemplates[4]]});
-  const [water,setWater]=useState(4);
-  const [weight,setWeight]=useState('62');
-  const [weights,setWeights]=useState([{d:'Aug 20',w:62.4},{d:'Aug 22',w:62.1},{d:'Aug 24',w:62.0}]);
-  const [streak,setStreak]=useState(5);
+  const [meals,setMeals]=useState([]);
+  const [prep,setPrep]=useState({});
+  const [water,setWater]=useState(0);
+  const [weight,setWeight]=useState('');
+  const [weights,setWeights]=useState([]);
+  const [streak,setStreak]=useState(0);
   const [scanMode,setScanMode]=useState(0);
-  const [barcode,setBarcode]=useState('5449000000996');
+  const [barcode,setBarcode]=useState('');
   const [barcodeRes,setBarcodeRes]=useState(null);
   const [loadingBC,setLoadingBC]=useState(false);
   const [manual,setManual]=useState({name:'',kcal:'',p:'',c:'',f:''});
@@ -54,7 +54,7 @@ export default function App(){
   const pct = Math.min(1, eatenToday.kcal/targets.kcal);
   const pctLabel = Math.round(pct*100);
   const shopItems = useMemo(()=>{ const a=[]; Object.values(prep).flat().forEach(m=>m.components?.forEach(c=>a.push(c.name))); return [...new Set(a)]; },[prep]);
-  const shopCount = shopItems.length || 3;
+  const shopCount = shopItems.length;
   const weeklyKcal = useMemo(()=>Object.values(prep).flat().reduce((s,m)=>s+m.kcal,0),[prep]);
 
   useEffect(()=>{
