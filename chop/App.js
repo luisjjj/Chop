@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput, Alert, Platform, Modal } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
+import { House, CalendarBlank, MagnifyingGlass, ChartBar, User, Sparkle, ShoppingBag, SignOut, PencilSimple, Crown, Barcode, Plus, Minus, X, Check } from 'phosphor-react-native';
 import { useFonts, PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans';
 import { colors } from './src/theme/tokens';
 import { foodTemplates } from './src/data/foods';
@@ -13,6 +14,12 @@ const DATES = [24,25,26,27,28,29,30];
 
 export default function App(){
   const [fontsLoaded] = useFonts({ PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold });
+  const [session,setSession]=useState(null);
+  const [authLoading,setAuthLoading]=useState(true);
+  const [email,setEmail]=useState('');
+  const [password,setPassword]=useState('');
+  const [authMode,setAuthMode]=useState('signin');
+  const [authBusy,setAuthBusy]=useState(false);
   const [tab,setTab]=useState('onboard');
   const [day,setDay]=useState(3);
   const [chip,setChip]=useState(1);
@@ -43,9 +50,53 @@ export default function App(){
   const shopCount = shopItems.length || 3;
   const weeklyKcal = useMemo(()=>Object.values(prep).flat().reduce((s,m)=>s+m.kcal,0),[prep]);
 
-  useEffect(()=>{ if(supabase) supabase.from('food_templates').select('id').limit(1).then(()=>{}).catch(()=>{}); },[]);
+  useEffect(()=>{
+    if(!supabase){ setAuthLoading(false); return; }
+    supabase.auth.getSession().then(({data})=>{ setSession(data.session); setAuthLoading(false); });
+    const {data:listener}=supabase.auth.onAuthStateChange((_e,s)=>{ setSession(s); });
+    supabase.from('food_templates').select('id').limit(1).then(()=>{}).catch(()=>{});
+    return ()=>listener.subscription.unsubscribe();
+  },[]);
+  async function handleAuth(){
+    if(!supabase) return Alert.alert('Auth','Supabase not configured');
+    if(!email || !password) return Alert.alert('Auth','Email + password required');
+    setAuthBusy(true);
+    try{
+      if(authMode==='signup'){
+        const {error}=await supabase.auth.signUp({email,password});
+        if(error) throw error;
+        Alert.alert('Check email','Confirm your email to sign in');
+      } else {
+        const {error}=await supabase.auth.signInWithPassword({email,password});
+        if(error) throw error;
+      }
+    }catch(e){ Alert.alert('Auth', e.message); } finally{ setAuthBusy(false); }
+  }
+  async function handleSignOut(){ if(supabase) await supabase.auth.signOut(); setTab('onboard'); }
 
-  if(!fontsLoaded) return <View style={{flex:1,backgroundColor:colors.bg}} />;
+  if(!fontsLoaded || authLoading) return <View style={{flex:1,backgroundColor:colors.bg}} />;
+  if(supabase && !session){
+    return (
+      <View style={s.root}>
+        <StatusBar style="dark" />
+        <View style={s.blob1} /><View style={s.blob2} /><View style={s.blob3} />
+        <ScrollView contentContainerStyle={{paddingTop: Platform.OS==='web'?40:60, paddingHorizontal:20, paddingBottom:40}} showsVerticalScrollIndicator={false}>
+          <Text style={{fontFamily:'PlusJakartaSans_800ExtraBold',fontSize:30,color:colors.ink}}>Chop</Text>
+          <Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:13,color:colors.inkSoft,marginTop:6}}>Nigeria-first calorie + meal-prep tracker</Text>
+          <View style={[s.cardGlass,{marginTop:24}]}>
+            <Text style={{fontFamily:'PlusJakartaSans_800ExtraBold',fontSize:18,color:colors.ink}}>{authMode==='signin'?'Welcome back':'Create account'}</Text>
+            <Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:12,color:colors.inkSoft,marginTop:4}}>{authMode==='signin'?'Sign in to sync your meals, prep & weight':'Sign up — we\'ll create your profile'}</Text>
+            <TextInput value={email} onChangeText={setEmail} placeholder="Email" autoCapitalize="none" keyboardType="email-address" placeholderTextColor={colors.inkFaint} style={[s.input,{marginTop:14}]} />
+            <TextInput value={password} onChangeText={setPassword} placeholder="Password (min 6)" secureTextEntry placeholderTextColor={colors.inkFaint} style={[s.input,{marginTop:10}]} />
+            <Pressable onPress={handleAuth} style={[s.shopBtn,{marginTop:14,opacity: authBusy?0.6:1}]}><Text style={s.shopBtnT}>{authBusy?'Please wait…': authMode==='signin'?'Sign in':'Sign up'}</Text></Pressable>
+            <Pressable onPress={()=>setAuthMode(m=>m==='signin'?'signup':'signin')} style={{marginTop:12,alignItems:'center'}}><Text style={{fontFamily:'PlusJakartaSans_600SemiBold',fontSize:12,color:colors.accent}}>{authMode==='signin'?"Don't have an account? Sign up":"Have an account? Sign in"}</Text></Pressable>
+            <Pressable onPress={()=>Alert.alert('Supabase Auth','Email + password via Supabase. GitHub/OAuth can be added.')} style={{marginTop:10,alignItems:'center'}}><Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:11,color:colors.inkFaint}}>How auth works →</Text></Pressable>
+          </View>
+          <Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:10,color:colors.inkFaint,textAlign:'center',marginTop:14}}>Supabase: ncutorjzbjwijiwcldct.supabase.co</Text>
+        </ScrollView>
+      </View>
+    );
+  }
 
   const mealChips = [
     {label:'Breakfast', done: meals.some(m=>m.tag==='BREAKFAST'&&m.eatenDay===day)},
@@ -126,7 +177,7 @@ export default function App(){
               <View style={s.hdr}>
                 <View style={s.hdrLeft}><View style={s.avatar} /><Text style={s.hdrTitle}>Nutrition</Text></View>
                 <Pressable onPress={()=>setShowShopping(true)} style={s.badgeWrap}>
-                  <View style={s.icnBtn}><Text style={s.icn}>👜</Text></View>
+                  <View style={s.icnBtn}><ShoppingBag size={18} color={colors.ink} weight="regular" /></View>
                   <View style={s.badge}><Text style={s.badgeT}>{shopCount}</Text></View>
                 </Pressable>
               </View>
@@ -357,20 +408,20 @@ export default function App(){
             <>
               <View style={s.hdr}>
                 <Text style={s.hdrTitle}>Profile</Text>
-                <Pressable onPress={()=>setTab('onboard')} style={s.icnBtn}><Text style={s.icn}>↗</Text></Pressable>
+                <Pressable onPress={handleSignOut} style={s.icnBtn}><SignOut size={18} color={colors.ink} /></Pressable>
               </View>
               <View style={s.pfCard}>
                 <View style={s.pfTop}>
                   <View style={s.avatarLg} />
-                  <View>
-                    <Text style={s.pfName}>Ada Okafor <Text style={{color:colors.accent}}>♔</Text></Text>
-                    <Text style={s.pfEmail}>✉ ada.okafor@gmail.com</Text>
-                    <Text style={{fontFamily:'PlusJakartaSans_600SemiBold',fontSize:11,color:colors.inkFaint,marginTop:2}}>{targets.kcal} kcal · {targets.protein}P {targets.carbs}C {targets.fat}F</Text>
+                  <View style={{flex:1}}>
+                    <Text style={s.pfName}>Ada Okafor <Crown size={14} color={colors.accent} weight="fill" /></Text>
+                    <Text style={s.pfEmail}>{session?.user?.email || 'ada.okafor@gmail.com'}</Text>
+                    <Text style={{fontFamily:'PlusJakartaSans_600SemiBold',fontSize:11,color:colors.inkFaint,marginTop:2}}>{targets.kcal} kcal · {targets.protein}P {targets.carbs}C {targets.fat}F {session? '· Synced':''}</Text>
                   </View>
                 </View>
                 <View style={s.pfBtns}>
-                  <Pressable onPress={()=>setTab('onboard')} style={s.pfBtn}><Text style={s.pfBtnT}>✎ Edit Profile</Text></Pressable>
-                  <Pressable onPress={()=>Alert.alert('Sync Scale','Wearable sync — connect smart scale (v2)')} style={s.pfBtn}><Text style={[s.pfBtnT,{color:colors.accent}]}>+ Sync Scale</Text></Pressable>
+                  <Pressable onPress={()=>setTab('onboard')} style={s.pfBtn}><PencilSimple size={14} color={colors.ink} /><Text style={s.pfBtnT}>Edit Profile</Text></Pressable>
+                  <Pressable onPress={handleSignOut} style={s.pfBtn}><SignOut size={14} color={colors.accent} /><Text style={[s.pfBtnT,{color:colors.accent}]}>Sign out</Text></Pressable>
                 </View>
               </View>
               <LinearGradient colors={[colors.premium1, colors.premium2, colors.premium3]} start={{x:0,y:0}} end={{x:1,y:1}} style={s.premiumCard}>
@@ -400,11 +451,11 @@ export default function App(){
       {tab!=='onboard' && (
         <>
           <View style={s.navbar}>
-            <Nav t="dash" cur={tab} set={setTab} icon="⌂" />
-            <Nav t="plan" cur={tab} set={setTab} icon="▦" />
-            <Nav t="scan" cur={tab} set={setTab} icon="◰" />
-            <Nav t="insights" cur={tab} set={setTab} icon="◷" />
-            <Nav t="profile" cur={tab} set={setTab} icon="◯" />
+            <Nav t="dash" cur={tab} set={setTab} Icon={House} />
+            <Nav t="plan" cur={tab} set={setTab} Icon={CalendarBlank} />
+            <Nav t="scan" cur={tab} set={setTab} Icon={MagnifyingGlass} />
+            <Nav t="insights" cur={tab} set={setTab} Icon={ChartBar} />
+            <Nav t="profile" cur={tab} set={setTab} Icon={User} />
           </View>
           <View style={s.homeInd} />
         </>
@@ -454,7 +505,7 @@ export default function App(){
 }
 function Macro({label,val,pct}){ return <View style={s.macro}><Text style={s.macroLbl}>{label}</Text><Text style={s.macroVal}>{val}</Text><View style={s.bar}><View style={[s.barFill,{width:`${Math.min(100, Math.round((pct||0)*100))}%`}]} /></View></View>; }
 function Field({label,value,onChange}){ return <View style={{flex:1}}><Text style={{color:colors.inkFaint,fontFamily:'PlusJakartaSans_600SemiBold',fontSize:10,marginBottom:4}}>{label}</Text><TextInput value={value} onChangeText={onChange} keyboardType="numeric" style={{backgroundColor:'#fff',borderRadius:10,padding:8,fontFamily:'PlusJakartaSans_700Bold',textAlign:'center',borderWidth:1,borderColor:'rgba(255,255,255,0.6)'}} /></View>; }
-function Nav({t,cur,set,icon}){ const on=cur===t; return <Pressable onPress={()=>set(t)} style={[s.navI, on&&s.navOn]}><Text style={[s.navIcon, on&&{color:'#fff'}]}>{icon}</Text></Pressable>; }
+function Nav({t,cur,set,Icon}){ const on=cur===t; return <Pressable onPress={()=>set(t)} style={[s.navI, on&&s.navOn]}><Icon size={on?26:24} color={on? '#fff': colors.inkFaint} weight={on? 'fill':'regular'} /></Pressable>; }
 
 const s=StyleSheet.create({
   root:{flex:1,backgroundColor:colors.bg},
