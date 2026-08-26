@@ -147,9 +147,8 @@ export default function App(){
             <TextInput value={password} onChangeText={setPassword} placeholder="Password (min 6)" secureTextEntry placeholderTextColor={colors.inkFaint} style={[s.input,{marginTop:10}]} />
             <Pressable onPress={handleAuth} style={[s.shopBtn,{marginTop:14,opacity: authBusy?0.6:1}]}><Text style={s.shopBtnT}>{authBusy?'Please wait…': authMode==='signin'?'Sign in':'Sign up'}</Text></Pressable>
             <Pressable onPress={()=>setAuthMode(m=>m==='signin'?'signup':'signin')} style={{marginTop:12,alignItems:'center'}}><Text style={{fontFamily:'PlusJakartaSans_600SemiBold',fontSize:12,color:colors.accent}}>{authMode==='signin'?"Don't have an account? Sign up":"Have an account? Sign in"}</Text></Pressable>
-            <Pressable onPress={()=>Alert.alert('Supabase Auth','Email + password via Supabase. GitHub/OAuth can be added.')} style={{marginTop:10,alignItems:'center'}}><Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:11,color:colors.inkFaint}}>How auth works →</Text></Pressable>
+            <Pressable onPress={()=>Alert.alert('Supabase Auth','Email + password via Supabase — keys stored in env, not in code.')} style={{marginTop:10,alignItems:'center'}}><Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:11,color:colors.inkFaint}}>How auth works →</Text></Pressable>
           </View>
-          <Text style={{fontFamily:'PlusJakartaSans_500Medium',fontSize:10,color:colors.inkFaint,textAlign:'center',marginTop:14}}>Supabase: ncutorjzbjwijiwcldct.supabase.co</Text>
         </ScrollView>
       </View>
     );

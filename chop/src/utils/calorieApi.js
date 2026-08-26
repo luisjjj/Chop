@@ -1,7 +1,9 @@
 const BASE = 'https://calorieapiadmin.com/api/v1';
-const KEY = process.env.EXPO_PUBLIC_CALORIE_API_KEY || 'fn_0_mS45IAgh0BWnxu-ERMT3xZEVkTXSciqV3P1FojJCk';
+const KEY = process.env.EXPO_PUBLIC_CALORIE_API_KEY;
+async function assertKey(){ if(!KEY) throw new Error('Missing EXPO_PUBLIC_CALORIE_API_KEY — set in .env (gitignored)'); }
 
 async function req(path, opts={}){
+  assertKey();
   const r = await fetch(`${BASE}${path}`, {
     ...opts,
     headers: { 'X-API-Key': KEY, 'Content-Type': 'application/json', ...(opts.headers||{}) },
